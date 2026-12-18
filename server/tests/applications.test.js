@@ -101,6 +101,14 @@ describe('PUT / DELETE /api/applications/:id', () => {
     expect(bad.status).toBe(400);
   });
 
+  it('returns 400 for an invalid jobUrl on update', async () => {
+    const created = await Application.create(valid);
+    const res = await request(app)
+      .put(`/api/applications/${created._id}`)
+      .send({ jobUrl: 'not-a-url' });
+    expect(res.status).toBe(400);
+  });
+
   it('returns 404 for a valid id that does not exist', async () => {
     const res = await request(app).get(`/api/applications/${new mongoose.Types.ObjectId()}`);
     expect(res.status).toBe(404);
