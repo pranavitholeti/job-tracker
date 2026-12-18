@@ -1,203 +1,450 @@
 # Job Application Tracker (MERN)
 
-A full-stack web app for tracking job and internship applications: which companies you applied to, where each application stands, and what needs follow-up.
+A full-stack web application for tracking job and internship applications. It helps students manage company details, application statuses, interview progress, and follow-ups in one place.
 
-Built with MongoDB, Express.js, React and Node.js.
+Built using MongoDB, Express.js, React, and Node.js.
 
-## Problem it solves
+## Problem It Solves
 
-Students applying to many companies lose track of statuses, dates and links in scattered notes and spreadsheets. This app keeps every application in one searchable, filterable list with a live summary of how many are in each stage.
+Students applying to multiple companies often struggle to track application statuses, important dates, job links, and follow-ups across scattered notes and spreadsheets.
+
+The Job Application Tracker solves this problem by providing a centralized dashboard where users can manage applications, search and filter records, and monitor their progress through different recruitment stages.
 
 ## Features
 
-- Add, edit and delete applications (company, role, status, applied date, job URL, notes)
-- Change an application's status directly from its card: Wishlist, Applied, Interview, Offer or Rejected
-- Search by company or role, and filter by status
-- Live summary counts per status (MongoDB aggregation)
-- Client-side and server-side validation with clear error messages
-- Consistent JSON error responses (400 / 404 / 500) from a central error handler
-- Automated API tests (13 passing)
+- Add, edit, and delete job or internship applications.
+- Store company name, role, application status, applied date, job URL, and notes.
+- Change application status directly from the application card.
+- Track five application statuses: Wishlist, Applied, Interview, Offer, and Rejected.
+- Search applications by company name or role.
+- Filter applications by status.
+- View live summary counts for each application status.
+- MongoDB aggregation for calculating application statistics.
+- Client-side and server-side validation with clear error messages.
+- Centralized error handling with consistent JSON responses.
+- Automated backend API testing using Jest and Supertest.
 
-## Technologies used
+## Technologies Used
 
 | Layer | Technology |
 |---|---|
 | Database | MongoDB Atlas, Mongoose |
 | Backend | Node.js, Express.js |
 | Frontend | React 18, Vite |
+| API | REST API |
 | Testing | Jest, Supertest, mongodb-memory-server |
-| Tooling | Git/GitHub, nodemon, Code0 (VS Code extension) |
+| Development Tools | Git, GitHub, nodemon, Code0 (VS Code extension) |
 
-## Application architecture
+## Application Architecture
 
+The application follows a client-server architecture.
+
+```text
+          CLIENT (React + Vite)
+                  |
+             App.jsx
+          (State Management)
+                  |
+       Components and API Layer
+                  |
+           Vite Proxy (/api)
+                  |
+                  v
+          SERVER (Express.js)
+                  |
+              Routes
+                  |
+             Controllers
+                  |
+               Models
+                  |
+              Mongoose
+                  |
+                  v
+             MongoDB Atlas
 ```
-client/ (React + Vite)                server/ (Express)
-  App.jsx  (state, data loading)        routes/       URL -> controller
-  components/ (form, list, filters)     controllers/  request handling
-  api/applications.js (fetch layer)     models/       Mongoose schema + validation
-        |  /api (Vite proxy in dev)     middleware/   central error handler
-        +-----------------------------> config/      DB connection
-                                                |
-                                         MongoDB Atlas
-```
 
-**Project structure**
+### Project Structure
 
-```
+```text
 job-tracker/
+|
 ├── client/
 │   └── src/
-│       ├── api/applications.js
-│       ├── components/ (ApplicationForm, ApplicationList, FilterBar, StatsBar)
-│       ├── App.jsx, main.jsx, constants.js, styles.css
+│       ├── api/
+│       │   └── applications.js
+│       ├── components/
+│       │   ├── ApplicationForm.jsx
+│       │   ├── ApplicationList.jsx
+│       │   ├── FilterBar.jsx
+│       │   └── StatsBar.jsx
+│       ├── App.jsx
+│       ├── main.jsx
+│       ├── constants.js
+│       └── styles.css
+│
 ├── server/
 │   ├── src/
-│   │   ├── config/db.js
-│   │   ├── controllers/applicationController.js
-│   │   ├── middleware/errorHandler.js
-│   │   ├── models/Application.js
-│   │   ├── routes/applicationRoutes.js
+│   │   ├── config/
+│   │   │   └── db.js
+│   │   ├── controllers/
+│   │   │   └── applicationController.js
+│   │   ├── middleware/
+│   │   │   └── errorHandler.js
+│   │   ├── models/
+│   │   │   └── Application.js
+│   │   ├── routes/
+│   │   │   └── applicationRoutes.js
 │   │   ├── app.js
 │   │   └── server.js
-│   └── tests/applications.test.js
-└── docs/ (screenshots)
+│   │
+│   └── tests/
+│       └── applications.test.js
+│
+└── docs/
+    ├── dashboard.png.png
+    ├── validation.png.png
+    └── edit.png.png
 ```
 
-**REST API**
+## REST API Endpoints
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| GET | `/api/applications?status=&q=` | List, filter by status, search by company or role |
-| GET | `/api/applications/stats` | Counts per status |
-| GET | `/api/applications/:id` | Get one application |
-| POST | `/api/applications` | Create |
-| PUT | `/api/applications/:id` | Update |
-| DELETE | `/api/applications/:id` | Delete |
-| GET | `/api/health` | Health check |
+| GET | `/api/applications` | Retrieve all applications |
+| GET | `/api/applications?status=Applied` | Filter by status |
+| GET | `/api/applications?q=Google` | Search by company or role |
+| GET | `/api/applications/stats` | Get application statistics |
+| GET | `/api/applications/:id` | Retrieve one application |
+| POST | `/api/applications` | Create an application |
+| PUT | `/api/applications/:id` | Update an application |
+| DELETE | `/api/applications/:id` | Delete an application |
+| GET | `/api/health` | Check API health |
 
-**Key design decisions**
+## Key Design Decisions
 
-- Controllers only copy allowed fields from the request body (`pickEditable`), so clients cannot set fields like `_id` or `createdAt`.
-- Search input is regex-escaped, so characters like `.*` are treated as plain text.
-- All errors go through one handler that maps Mongoose validation errors, bad ids and bad JSON to 400, missing records to 404, and everything else to a generic 500.
-- `/stats` is declared before `/:id` so it isn't read as an id.
+### 1. Editable Field Whitelisting
 
-## Setup and installation
+The `pickEditable()` function ensures that only permitted fields are copied from the request body.
 
-**Requirements:** Node.js 18+, Git, and a MongoDB database (a free MongoDB Atlas cluster works).
+Fields such as `_id` and `createdAt` cannot be modified through normal create and update requests.
+
+### 2. Safe Search
+
+Search input is escaped before being used in a regular expression. This ensures that special characters such as `.*` are treated as plain text instead of regular expression patterns.
+
+### 3. Centralized Error Handling
+
+All errors are processed through a central error-handling middleware.
+
+- 400 – Invalid input, validation errors, malformed IDs, or invalid JSON.
+- 404 – Application not found.
+- 500 – Unexpected server errors.
+
+### 4. Route Ordering
+
+The `/stats` route is declared before the `/:id` route to prevent Express from interpreting `stats` as an application ID.
+
+### 5. Database Aggregation
+
+MongoDB aggregation is used to calculate application counts for each recruitment status and display them in the dashboard.
+
+## Setup and Installation
+
+### Prerequisites
+
+- Node.js 18 or later
+- npm
+- Git
+- MongoDB Atlas account or local MongoDB installation
+
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/pranavitholeti/job-tracker.git
+
 cd job-tracker
+```
 
-# backend
+### 2. Install Backend Dependencies
+
+```bash
 cd server
-npm install
-cp .env.example .env        # Windows: copy .env.example .env
 
-# frontend
-cd ../client
 npm install
 ```
 
-Open `server/.env` and set your values:
+Create a `.env` file using the example file:
 
+```bash
+cp .env.example .env
 ```
+
+On Windows:
+
+```bash
+copy .env.example .env
+```
+
+### 3. Configure Environment Variables
+
+Add the following values to `server/.env`:
+
+```env
 PORT=5000
+
 MONGO_URI=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/job_tracker?retryWrites=true&w=majority
+
 CLIENT_URL=http://localhost:5173
 ```
 
-For a local MongoDB instead, use `MONGO_URI=mongodb://127.0.0.1:27017/job_tracker`.
+Replace the MongoDB placeholders with your actual database credentials.
 
-## Running the application
+For a local MongoDB installation:
 
-Use two terminals.
+```env
+MONGO_URI=mongodb://127.0.0.1:27017/job_tracker
+```
+
+### 4. Install Frontend Dependencies
+
+Open another terminal:
 
 ```bash
-# Terminal 1: API on http://localhost:5000
-cd server
-npm run dev
-
-# Terminal 2: React app on http://localhost:5173
 cd client
-npm run dev
+
+npm install
 ```
 
-Open the address Vite prints (usually `http://localhost:5173`).
+## Running the Application
 
-**Run the tests**
+Run the backend and frontend in separate terminals.
+
+### Terminal 1 – Backend
 
 ```bash
 cd server
-npm test
+
+npm run dev
 ```
 
-The tests use an in-memory MongoDB, so they don't touch your real database. They cover creating with validation, rejecting bad status and URL values, malformed JSON, listing, filtering, search (including regex-injection input), stats, update, 404 for a missing id, 400 for a malformed id, and delete.
+The Express API runs at:
+
+`http://localhost:5000`
+
+### Terminal 2 – Frontend
+
+```bash
+cd client
+
+npm run dev
+```
+
+The React application runs at:
+
+`http://localhost:5173`
+
+Open the frontend URL in your browser to use the application.
 
 ## Screenshots
 
-**Dashboard**
+### Dashboard
 
 ![Dashboard](docs/dashboard.png.png)
 
-**Validation errors**
+### Form Validation
 
 ![Validation](docs/validation.png.png)
 
-**Editing an application**
+### Editing an Application
 
 ![Edit](docs/edit.png.png)
 
-## Testing and debugging notes
+## Testing
 
-- Automated: 13 API tests pass (`npm test`).
-- Manual: add, edit, delete, inline status change, search, filter, empty-form and bad-URL validation, and data persisting after a page refresh.
-- Bug fixed: the server failed to start with `querySrv ECONNREFUSED` because the local DNS could not resolve the Atlas `mongodb+srv` address. Fixed by setting Node's DNS servers at the top of `server/src/server.js`.
+The backend uses Jest, Supertest, and mongodb-memory-server for automated API testing.
 
-## Known limitations
+Run the tests:
 
-- No user accounts: all data is in one shared collection
-- No pagination (fine for hundreds of records, not thousands)
-- No automated frontend tests; the UI was tested manually
-- Search uses a regex scan rather than a text index
-- The DNS override in `server.js` is a workaround for restrictive networks and can be removed on networks where Atlas resolves normally
+```bash
+cd server
 
-## AI development experience (Code0)
+npm test
+```
 
-I used the Code0 VS Code extension during development to understand code, debug errors, and extend the project. I treated its output as a suggestion: I read each change, ran the tests, and tested in the browser before keeping anything.
+The tests use an in-memory MongoDB database, so they do not modify the actual MongoDB Atlas database.
 
-### 1. Debugging the MongoDB Atlas connection error
-- **What I asked Code0:** <paste your actual prompt, e.g. why `querySrv ECONNREFUSED` happens with Atlas>
-- **How it helped:** <what it explained or suggested>
-- **What I verified myself:** <e.g. applied the change and confirmed the terminal printed "MongoDB connected" and `/api/health` returned ok>
-- **Outcome:** <e.g. server now connects to Atlas>
+### Test Coverage
 
-### 2. Understanding the controller code
-- **What I asked Code0:** <e.g. explain `applicationController.js` function by function and why `pickEditable` is used>
-- **How it helped:** <summary of its explanation>
-- **What I verified myself:** <e.g. compared the explanation with the code, and checked that sending `_id` in a request is ignored>
-- **Outcome:** <what you now understand or changed>
+The automated tests cover:
 
-### 3. Writing an additional test
-- **What I asked Code0:** <e.g. add a test that updating with an invalid `jobUrl` returns 400>
-- **How it helped:** <what it generated>
-- **What I verified myself:** <e.g. read the test, ran `npm test`, confirmed it passes and fails if the validation is removed>
-- **Outcome:** <number of tests passing>
+- Creating applications with valid data.
+- Rejecting missing required fields.
+- Rejecting invalid status values.
+- Rejecting invalid job URLs.
+- Handling malformed JSON.
+- Retrieving all applications.
+- Filtering applications by status.
+- Searching by company and role.
+- Handling regular expression injection input.
+- Rejecting invalid status filters.
+- Calculating application statistics.
+- Updating applications.
+- Handling invalid application IDs.
+- Returning 404 for missing records.
+- Deleting applications.
 
-### 4. <Add a feature, e.g. follow-up date field>
-- **What I asked Code0:** <prompt>
-- **How it helped:** <what it changed across model, API, form and list>
-- **What I verified myself:** <manual test in the browser, test run>
-- **Outcome:** <result>
+**Reported test result:** 14 API tests passing after adding an additional update-validation test.
 
-### 5. <Optional: code review or refactor>
-- **What I asked Code0:** <prompt>
-- **How it helped:** <suggestions>
-- **What I verified myself:** <what you checked>
-- **Outcome:** <which suggestion you applied and why>
+## Testing and Debugging Notes
+
+### Automated Testing
+
+- Used Jest for writing and running backend tests.
+- Used Supertest to test REST API endpoints.
+- Used mongodb-memory-server to create an isolated database for testing.
+- Added a test for invalid job URLs during application updates.
+
+### Manual Testing
+
+Verified the following application operations:
+
+- Adding new applications.
+- Editing existing applications.
+- Deleting applications.
+- Changing application statuses.
+- Searching and filtering applications.
+- Empty-form and invalid-URL validation.
+- Data persistence after refreshing the page.
+
+### MongoDB Atlas Connection Issue
+
+During development, the server encountered a `querySrv ECONNREFUSED` error because the local DNS resolver could not resolve the MongoDB Atlas `mongodb+srv` address.
+
+The issue was addressed by configuring Node.js DNS servers in `server/src/server.js`.
+
+This helped restore the MongoDB Atlas connection in the restrictive network environment.
+
+## Known Limitations
+
+- No user authentication or individual accounts. All users share the same application collection.
+- No pagination, making the application better suited to a few hundred records.
+- No automated frontend tests; frontend functionality was tested manually.
+- Search uses regular expression matching instead of a dedicated text index.
+- The DNS configuration workaround may not be necessary on networks where MongoDB Atlas resolves normally.
+
+## AI Development Experience (Code0)
+
+I used the Code0 VS Code extension as an AI-assisted development tool during the development of this project.
+
+It helped me understand existing code, debug issues, improve API test coverage, and plan additional features.
+
+I treated AI-generated suggestions as guidance rather than blindly accepting them. I reviewed the suggested changes, understood their purpose, and used testing and manual verification to validate the implementation.
+
+### 1. Understanding Backend Controller Logic
+
+- **What I asked Code0:**
+
+  "Why is `pickEditable` used?"
+
+- **How it helped:**
+
+  Code0 explained how `pickEditable()` works as a whitelist function. It copies only permitted fields (`company`, `role`, `status`, `appliedOn`, `jobUrl`, and `notes`) from the request body and ignores restricted fields such as `_id` and `createdAt`.
+
+- **What I verified myself:**
+
+  I reviewed `applicationController.js` and traced how `pickEditable()` is used in both create and update operations.
+
+- **Outcome:**
+
+  I gained a better understanding of request-body handling, data protection, and how controllers prevent clients from modifying unintended database fields.
+
+### 2. Adding Automated API Tests
+
+- **What I asked Code0:**
+
+  "Add a test in `server/tests/applications.test.js` that updating an application with an invalid jobUrl returns 400."
+
+- **How it helped:**
+
+  Code0 examined the existing Jest and Supertest test structure and added a test that creates an application, sends an update request with an invalid URL (`not-a-url`), and checks whether the API returns HTTP 400.
+
+- **What I verified myself:**
+
+  I reviewed the generated test and ran:
+
+  ```bash
+  npx jest tests/applications.test.js
+  ```
+
+  Code0 reported that all 14 tests passed.
+
+- **Outcome:**
+
+  The new test improved backend test coverage by checking server-side URL validation during application updates.
+
+### 3. Planning a Follow-up Date Feature
+
+- **What I asked Code0:**
+
+  "Add an optional followUpDate field to the Application model, the create/update API, the form in ApplicationForm.jsx, and show it in ApplicationList.jsx."
+
+- **How it helped:**
+
+  Code0 analysed the relevant frontend and backend files and prepared a cross-file implementation plan.
+
+  The proposed changes included:
+
+  - Adding an optional Date field to the Mongoose Application schema.
+  - Updating the controller's editable-field whitelist.
+  - Adding a date input to `ApplicationForm.jsx`.
+  - Displaying the follow-up date in `ApplicationList.jsx`.
+
+- **What I verified myself:**
+
+  I reviewed the proposed changes, the implementation plan, and the files involved.
+
+- **Outcome:**
+
+  I gained an understanding of how a new feature requires coordinated changes across the database model, API, frontend form, and application list. The plan was submitted for approval in Code0.
+
+### 4. Understanding API Validation and Error Handling
+
+- **What I used Code0 for:**
+
+  Understanding the existing application controller and its validation-related logic while working on API tests.
+
+- **How it helped:**
+
+  Code0 helped me understand how invalid status values, invalid URLs, malformed IDs, and missing application records are handled by the backend.
+
+- **What I verified myself:**
+
+  I reviewed the existing test cases and the newly added invalid-URL update test.
+
+- **Outcome:**
+
+  I improved my understanding of REST API error handling, HTTP status codes, Mongoose validation, and automated backend testing.
+
+### Overall Learning
+
+Using Code0 helped me become more familiar with AI-assisted software development, debugging, backend architecture, API testing, and feature planning.
+
+I also learned the importance of reviewing AI-generated code, understanding its functionality, and validating changes instead of relying entirely on AI-generated solutions.
+
+## Future Improvements
+
+- Implement user authentication and individual application records.
+- Add follow-up reminders and notification support.
+- Introduce pagination for larger application datasets.
+- Add automated frontend testing.
+- Improve search performance using MongoDB text indexes.
+- Deploy the application for public access.
 
 ## Author
 
-Tholeti Pranavi Reddy
+**Tholeti Pranavi Reddy**
+
 GitHub: [pranavitholeti](https://github.com/pranavitholeti)
+
+Project Repository: [Job Application Tracker](https://github.com/pranavitholeti/job-tracker)
