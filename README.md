@@ -139,15 +139,15 @@ The tests use an in-memory MongoDB, so they don't touch your real database. They
 
 **Dashboard**
 
-![Dashboard](docs/dashboard.png)
+![Dashboard](docs/dashboard.png.png)
 
 **Validation errors**
 
-![Validation](docs/validation.png)
+![Validation](docs/validation.png.png)
 
 **Editing an application**
 
-![Edit](docs/edit.png)
+![Edit](docs/edit.png.png)
 
 ## Testing and debugging notes
 
