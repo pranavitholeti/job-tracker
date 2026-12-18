@@ -1,0 +1,47 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; background: #f4f5f7; color: #1f2933; }
+.container { max-width: 1050px; margin: 0 auto; padding: 24px 16px 48px; }
+header h1 { margin: 0 0 4px; }
+header p { margin: 0 0 20px; color: #52606d; }
+
+.stats { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+.stat { background: #fff; border-radius: 8px; padding: 10px 16px; min-width: 90px; border-left: 4px solid #9aa5b1; }
+.stat strong { display: block; font-size: 1.4rem; }
+.stat span { font-size: .8rem; color: #52606d; }
+
+.layout { display: grid; grid-template-columns: 340px 1fr; gap: 20px; align-items: start; }
+@media (max-width: 800px) { .layout { grid-template-columns: 1fr; } }
+
+.card { background: #fff; border-radius: 10px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.form h2 { margin-top: 0; }
+label { display: block; font-size: .85rem; margin-bottom: 10px; color: #3e4c59; }
+input, select, textarea { width: 100%; margin-top: 4px; padding: 8px; border: 1px solid #cbd2d9; border-radius: 6px; font: inherit; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.actions { display: flex; gap: 8px; }
+
+button { padding: 8px 14px; border: 0; border-radius: 6px; background: #2563eb; color: #fff; font: inherit; cursor: pointer; }
+button:disabled { opacity: .6; cursor: default; }
+button.secondary { background: #e4e7eb; color: #1f2933; }
+button.danger { background: #dc2626; }
+
+.errors, .banner { background: #fee2e2; color: #991b1b; border-radius: 6px; padding: 8px 12px; margin: 0 0 12px; }
+.errors { list-style: none; }
+.banner { margin-bottom: 16px; }
+
+.filters { display: grid; grid-template-columns: 1fr 180px; gap: 10px; margin-bottom: 12px; }
+.filters input, .filters select { margin: 0; }
+
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.item { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.item h3 { margin: 0 0 4px; }
+.company, .notes { margin: 2px 0; color: #52606d; font-size: .9rem; }
+.company a { color: #2563eb; }
+.item-side { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.badge { width: auto; margin: 0; font-weight: 600; }
+.empty { text-align: center; color: #7b8794; padding: 32px 0; }
+
+.status-Wishlist { border-color: #9aa5b1; }
+.status-Applied { border-color: #2563eb; }
+.status-Interview { border-color: #d97706; }
+.status-Offer { border-color: #16a34a; }
+.status-Rejected { border-color: #dc2626; }
